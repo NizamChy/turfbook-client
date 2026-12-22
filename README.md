@@ -51,8 +51,8 @@ Each role has its own dashboard at `/dashboard/player`, `/dashboard/owner` or `/
 
 | Part | Tools |
 |---|---|
-| Client (this repo) | Next.js 16 (App Router), React 19, Tailwind CSS 4, TanStack Query, Recharts, react-hot-toast, Firebase Auth (Google popup only), jose |
-| Server | Node.js, Express 5, MongoDB Atlas with Mongoose, JWT (jsonwebtoken), bcryptjs, Zod, Stripe, firebase-admin |
+| Client (this repo) | TypeScript, Next.js 16 (App Router), React 19, Tailwind CSS 4, TanStack Query, Recharts, react-hot-toast, Firebase Auth (Google popup only), jose |
+| Server | TypeScript, Node.js, Express 5, MongoDB Atlas with Mongoose, JWT (jsonwebtoken), bcryptjs, Zod, Stripe, firebase-admin |
 | Hosting | Vercel (both apps), MongoDB Atlas free tier |
 
 ## Where the token is stored, and why
@@ -62,13 +62,13 @@ After login the server puts the JWT in an **httpOnly cookie** (`token`, 7 days, 
 - **Why not localStorage:** JavaScript can't read an httpOnly cookie. If an XSS bug ever let a script run on the page, it still couldn't steal the token.
 - **How the server checks it:** the `verifyToken` middleware reads the cookie on every private API call and loads the user from the database each time. So a blocked user or a changed role takes effect on the very next request, not only after the token expires.
 - **Role checks:** a second middleware, `verifyRole`, checks the user's role.
-- **How the client checks it:** `src/proxy.js` (Next.js middleware) verifies the same cookie with `jose` before any dashboard page renders. That gives the login redirect and the role redirect, and makes reloading a private route work.
+- **How the client checks it:** `src/proxy.ts` (Next.js middleware) verifies the same cookie with `jose` before any dashboard page renders. That gives the login redirect and the role redirect, and makes reloading a private route work.
 
 ## One design decision: the client proxies the API so the cookie is first-party
 
 The client and server live on two different `vercel.app` domains. A cookie set by the API domain would be a **third-party cookie** for the site. Safari and Chrome block those more and more, and that would break login.
 
-So the browser never calls the API domain directly. `next.config.mjs` rewrites `/api/*` on the client domain to the Express server. The browser only talks to `turfbook-client-snowy.vercel.app`, the cookie is first-party with `SameSite=Lax`, and there's no CORS preflight on each call. As a bonus, the Next.js proxy can read the same cookie to protect pages on the server side, before any HTML is sent.
+So the browser never calls the API domain directly. `next.config.ts` rewrites `/api/*` on the client domain to the Express server. The browser only talks to `turfbook-client-snowy.vercel.app`, the cookie is first-party with `SameSite=Lax`, and there's no CORS preflight on each call. As a bonus, the Next.js proxy can read the same cookie to protect pages on the server side, before any HTML is sent.
 
 **The cost:** one extra hop through Vercel's edge. For this app that is a few milliseconds and worth it.
 
@@ -80,6 +80,7 @@ cd turfbook-client
 cp .env.example .env.local   # fill in the values
 npm install
 npm run dev                  # http://localhost:3000
+npm run typecheck            # TypeScript check (tsc --noEmit)
 ```
 
 The server must be running too (see the server README). `API_URL` points to it, and `JWT_SECRET` must match the server's.
@@ -87,7 +88,7 @@ The server must be running too (see the server README). `API_URL` points to it, 
 | Variable | What it is |
 |---|---|
 | `API_URL` | Express server URL. `/api/*` is proxied to it. |
-| `JWT_SECRET` | Same secret as the server, used by `src/proxy.js` to check private routes |
+| `JWT_SECRET` | Same secret as the server, used by `src/proxy.ts` to check private routes |
 | `NEXT_PUBLIC_FIREBASE_*` | Firebase web config, used for the Google sign-in popup |
 
 ## Project structure
@@ -97,7 +98,8 @@ src/
   app/            pages (App Router): home, turfs, login/register, payment, dashboard/{player,owner,admin}
   components/     UI pieces: TurfCard, BookingsTable, StatsOverview, TurfForm, ...
   context/        AuthProvider (current user), QueryProvider (TanStack Query)
-  lib/            api fetch wrapper, Firebase popup, helpers
-  proxy.js        route guard: login redirect + role check
-public/img/turfs  sport illustrations used as turf images
+  lib/            typed api fetch wrapper (api<T>()), Firebase popup, helpers
+  types/          shared TypeScript types for the API data (User, Turf, Booking, Payment, Paged)
+  proxy.ts        route guard: login redirect + role check
+public/img       turf and hero photos (Unsplash, self-hosted)
 ```
