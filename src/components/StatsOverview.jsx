@@ -5,25 +5,26 @@ import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
 import { api } from "@/lib/api";
 import { cap, prettyDate, taka } from "@/lib/utils";
 import { ErrorState, PageLoader, StatCard } from "@/components/ui";
+import { CalendarDays, CircleCheck, CreditCard, Hourglass, LandPlot, Users, Wallet } from "lucide-react";
 
 const CARDS = {
   player: [
-    ["totalBookings", "Total bookings", "📅"],
-    ["upcoming", "Upcoming games", "⏳"],
-    ["completed", "Games played", "✅"],
-    ["totalSpent", "Total spent", "💳", taka],
+    ["totalBookings", "Total bookings", CalendarDays],
+    ["upcoming", "Upcoming games", Hourglass],
+    ["completed", "Games played", CircleCheck],
+    ["totalSpent", "Total spent", CreditCard, taka],
   ],
   owner: [
-    ["turfs", "My turfs", "🏟️"],
-    ["totalBookings", "Total bookings", "📅"],
-    ["awaitingApproval", "Awaiting approval", "⏳"],
-    ["revenue", "Revenue", "💰", taka],
+    ["turfs", "My turfs", LandPlot],
+    ["totalBookings", "Total bookings", CalendarDays],
+    ["awaitingApproval", "Awaiting approval", Hourglass],
+    ["revenue", "Revenue", Wallet, taka],
   ],
   admin: [
-    ["users", "Users", "👥"],
-    ["turfs", "Turfs", "🏟️"],
-    ["bookings", "Bookings", "📅"],
-    ["revenue", "Total payments", "💰", taka],
+    ["users", "Users", Users],
+    ["turfs", "Turfs", LandPlot],
+    ["bookings", "Bookings", CalendarDays],
+    ["revenue", "Total payments", Wallet, taka],
   ],
 };
 

@@ -5,26 +5,27 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthProvider";
 import Avatar from "@/components/Avatar";
 import { PageLoader } from "@/components/ui";
+import { CalendarDays, CreditCard, LandPlot, LayoutDashboard, Receipt, UserRound, Users } from "lucide-react";
 
 // Each role gets its own menu. The proxy already stops a player from opening
 // /dashboard/admin; this only decides what to show.
 const MENUS = {
   player: [
-    ["/dashboard/player", "📊", "Overview"],
-    ["/dashboard/player/bookings", "📅", "My bookings"],
-    ["/dashboard/player/payments", "💳", "Payment history"],
+    ["/dashboard/player", LayoutDashboard, "Overview"],
+    ["/dashboard/player/bookings", CalendarDays, "My bookings"],
+    ["/dashboard/player/payments", Receipt, "Payment history"],
   ],
   owner: [
-    ["/dashboard/owner", "📊", "Overview"],
-    ["/dashboard/owner/turfs", "🏟️", "My turfs"],
-    ["/dashboard/owner/bookings", "📅", "Bookings"],
+    ["/dashboard/owner", LayoutDashboard, "Overview"],
+    ["/dashboard/owner/turfs", LandPlot, "My turfs"],
+    ["/dashboard/owner/bookings", CalendarDays, "Bookings"],
   ],
   admin: [
-    ["/dashboard/admin", "📊", "Overview"],
-    ["/dashboard/admin/users", "👥", "Users"],
-    ["/dashboard/admin/turfs", "🏟️", "Turfs"],
-    ["/dashboard/admin/bookings", "📅", "Bookings"],
-    ["/dashboard/admin/payments", "💳", "Payments"],
+    ["/dashboard/admin", LayoutDashboard, "Overview"],
+    ["/dashboard/admin/users", Users, "Users"],
+    ["/dashboard/admin/turfs", LandPlot, "Turfs"],
+    ["/dashboard/admin/bookings", CalendarDays, "Bookings"],
+    ["/dashboard/admin/payments", CreditCard, "Payments"],
   ],
 };
 
@@ -34,7 +35,7 @@ export default function DashboardLayout({ children }) {
 
   if (loading || !user) return <PageLoader text="Loading your dashboard..." />;
 
-  const menu = [...MENUS[user.role], ["/dashboard/profile", "👤", "Profile"]];
+  const menu = [...MENUS[user.role], ["/dashboard/profile", UserRound, "Profile"]];
 
   return (
     <div className="mx-auto max-w-7xl gap-6 px-4 py-6 lg:flex">
@@ -48,7 +49,7 @@ export default function DashboardLayout({ children }) {
             </div>
           </div>
           <nav className="mt-3 flex gap-1 overflow-x-auto lg:flex-col">
-            {menu.map(([href, icon, label]) => {
+            {menu.map(([href, Icon, label]) => {
               const active = pathname === href;
               return (
                 <Link
@@ -58,7 +59,7 @@ export default function DashboardLayout({ children }) {
                     active ? "bg-brand-50 text-brand-700" : "text-gray-600 hover:bg-gray-50"
                   }`}
                 >
-                  <span>{icon}</span> {label}
+                  <Icon className="h-4 w-4" aria-hidden="true" /> {label}
                 </Link>
               );
             })}

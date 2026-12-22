@@ -1,6 +1,8 @@
 // Small building blocks used on many pages: loading, empty and error states,
 // status badges, stat cards and pagination.
 
+import { ChevronLeft, ChevronRight, LandPlot, TriangleAlert } from "lucide-react";
+
 export function Spinner({ className = "" }) {
   return (
     <span
@@ -38,7 +40,9 @@ export function SkeletonGrid({ count = 6 }) {
 export function EmptyState({ title = "Nothing here yet", text, action }) {
   return (
     <div className="card flex flex-col items-center gap-2 px-6 py-14 text-center">
-      <div className="text-4xl">🏟️</div>
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+        <LandPlot className="h-7 w-7" aria-hidden="true" />
+      </div>
       <h3 className="font-semibold">{title}</h3>
       {text && <p className="max-w-sm text-sm text-gray-500">{text}</p>}
       {action && <div className="mt-3">{action}</div>}
@@ -49,7 +53,7 @@ export function EmptyState({ title = "Nothing here yet", text, action }) {
 export function ErrorState({ message = "Something went wrong", onRetry }) {
   return (
     <div className="card flex flex-col items-center gap-2 border-red-200 bg-red-50 px-6 py-10 text-center">
-      <div className="text-3xl">⚠️</div>
+      <TriangleAlert className="h-8 w-8 text-red-500" aria-hidden="true" />
       <p className="text-sm text-red-700">{message}</p>
       {onRetry && (
         <button onClick={onRetry} className="btn-outline mt-2">
@@ -76,10 +80,12 @@ export function StatusBadge({ status }) {
   );
 }
 
-export function StatCard({ label, value, icon }) {
+export function StatCard({ label, value, icon: Icon }) {
   return (
     <div className="card flex items-center gap-4 p-5">
-      <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-50 text-xl">{icon}</div>
+      <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+        <Icon className="h-5 w-5" aria-hidden="true" />
+      </div>
       <div>
         <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
         <p className="text-2xl font-bold">{value}</p>
@@ -96,7 +102,7 @@ export function Pagination({ page, pages, onChange }) {
   return (
     <nav className="mt-8 flex flex-wrap items-center justify-center gap-1" aria-label="Pagination">
       <button className="btn-outline px-3" disabled={page <= 1} onClick={() => onChange(page - 1)}>
-        ← Prev
+        <ChevronLeft className="h-4 w-4" /> Prev
       </button>
       {nums.map((n, i) => (
         <span key={n} className="flex items-center">
@@ -111,7 +117,7 @@ export function Pagination({ page, pages, onChange }) {
         </span>
       ))}
       <button className="btn-outline px-3" disabled={page >= pages} onClick={() => onChange(page + 1)}>
-        Next →
+        Next <ChevronRight className="h-4 w-4" />
       </button>
     </nav>
   );

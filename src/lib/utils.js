@@ -1,6 +1,5 @@
 export const SPORTS = ["football", "cricket", "badminton", "futsal"];
 
-export const SPORT_EMOJI = { football: "⚽", cricket: "🏏", badminton: "🏸", futsal: "🥅" };
 
 export const taka = (n) => `৳${Number(n || 0).toLocaleString("en-IN")}`;
 

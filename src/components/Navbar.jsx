@@ -5,6 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthProvider";
 import Avatar from "./Avatar";
+import Logo from "./Logo";
+import { Menu, X } from "lucide-react";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -29,11 +31,8 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-2 text-lg font-extrabold">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">T</span>
-          <span>
-            Turf<span className="text-brand-600">Book</span>
-          </span>
+        <Link href="/" aria-label="TurfBook home">
+          <Logo />
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
@@ -76,7 +75,7 @@ export default function Navbar() {
         </div>
 
         <button className="rounded-lg p-2 md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
-          <span className="text-2xl">{open ? "✕" : "☰"}</span>
+          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
 

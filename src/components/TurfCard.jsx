@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { SPORT_EMOJI, hourLabel, taka } from "@/lib/utils";
+import { Clock, MapPin } from "lucide-react";
+import { hourLabel, taka } from "@/lib/utils";
+import SportIcon from "./SportIcon";
 
 const GRADIENTS = {
   football: "from-green-600 to-emerald-800",
@@ -9,15 +11,15 @@ const GRADIENTS = {
   futsal: "from-emerald-500 to-teal-800",
 };
 
+// Owners paste any image link, so a plain <img> is used (next/image would
+// need every host listed in the config). Without a link, show the sport icon.
 export function TurfImage({ turf, className = "h-44" }) {
   if (turf.image) {
-    return <img src={turf.image} alt={turf.name} className={`w-full object-cover ${className}`} />;
+    return <img src={turf.image} alt={turf.name} loading="lazy" className={`w-full object-cover ${className}`} />;
   }
   return (
-    <div
-      className={`flex w-full items-center justify-center bg-gradient-to-br text-6xl ${GRADIENTS[turf.sport]} ${className}`}
-    >
-      {SPORT_EMOJI[turf.sport]}
+    <div className={`flex w-full items-center justify-center bg-gradient-to-br text-white/90 ${GRADIENTS[turf.sport]} ${className}`}>
+      <SportIcon sport={turf.sport} className="h-16 w-16" strokeWidth={1.5} />
     </div>
   );
 }
@@ -28,24 +30,26 @@ export default function TurfCard({ turf }) {
       href={`/turfs/${turf._id}`}
       className="card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg"
     >
-      <div className="relative">
-        <TurfImage turf={turf} />
-        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold capitalize">
-          {SPORT_EMOJI[turf.sport]} {turf.sport}
+      <div className="relative overflow-hidden">
+        <div className="transition duration-500 group-hover:scale-105">
+          <TurfImage turf={turf} />
+        </div>
+        <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold capitalize text-gray-800 shadow-sm">
+          <SportIcon sport={turf.sport} className="h-3.5 w-3.5" /> {turf.sport}
         </span>
       </div>
       <div className="p-4">
         <h3 className="font-semibold group-hover:text-brand-700">{turf.name}</h3>
-        <p className="mt-0.5 text-sm text-gray-500">
-          📍 {turf.area}, {turf.city}
+        <p className="mt-0.5 flex items-center gap-1 text-sm text-gray-500">
+          <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {turf.area}, {turf.city}
         </p>
         <div className="mt-3 flex items-center justify-between">
           <p>
             <span className="text-lg font-bold text-brand-700">{taka(turf.pricePerHour)}</span>
             <span className="text-xs text-gray-500"> /hour</span>
           </p>
-          <p className="text-xs text-gray-500">
-            {hourLabel(turf.openHour)} - {hourLabel(turf.closeHour)}
+          <p className="flex items-center gap-1 text-xs text-gray-500">
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {hourLabel(turf.openHour)} - {hourLabel(turf.closeHour)}
           </p>
         </div>
       </div>

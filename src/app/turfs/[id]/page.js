@@ -7,10 +7,12 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthProvider";
-import { SPORT_EMOJI, hourLabel, prettyDate, slotLabel, taka, todayBD } from "@/lib/utils";
+import { hourLabel, prettyDate, slotLabel, taka, todayBD } from "@/lib/utils";
 import { TurfImage } from "@/components/TurfCard";
 import { ErrorState, PageLoader, Spinner } from "@/components/ui";
 import TestCardHint from "@/components/TestCardHint";
+import SportIcon from "@/components/SportIcon";
+import { ArrowLeft, Check, Clock, CreditCard, MapPin, UserRound } from "lucide-react";
 
 const DAYS = Array.from({ length: 7 }, (_, i) => todayBD(i));
 
@@ -75,7 +77,7 @@ export default function TurfDetailsPage() {
         <ErrorState message={error} />
         <p className="mt-4 text-center">
           <Link href="/turfs" className="font-semibold text-brand-700">
-            ← Back to all turfs
+            <ArrowLeft className="inline h-4 w-4" /> Back to all turfs
           </Link>
         </p>
       </div>
@@ -86,7 +88,7 @@ export default function TurfDetailsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <Link href="/turfs" className="text-sm font-semibold text-brand-700">
-        ← All turfs
+        <ArrowLeft className="inline h-4 w-4" /> All turfs
       </Link>
 
       <div className="mt-4 grid gap-8 lg:grid-cols-5">
@@ -95,17 +97,19 @@ export default function TurfDetailsPage() {
             <TurfImage turf={turf} className="h-64 sm:h-80" />
           </div>
           <h1 className="mt-5 text-3xl font-bold">{turf.name}</h1>
-          <p className="mt-1 text-gray-500">
-            📍 {turf.address || `${turf.area}, ${turf.city}`}
+          <p className="mt-1 flex items-center gap-1.5 text-gray-500">
+            <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" /> {turf.address || `${turf.area}, ${turf.city}`}
           </p>
           <div className="mt-4 flex flex-wrap gap-2 text-sm">
-            <span className="rounded-full bg-brand-50 px-3 py-1 font-medium capitalize text-brand-700">
-              {SPORT_EMOJI[turf.sport]} {turf.sport}
+            <span className="flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-medium capitalize text-brand-700">
+              <SportIcon sport={turf.sport} className="h-4 w-4" /> {turf.sport}
             </span>
-            <span className="rounded-full bg-gray-100 px-3 py-1">
-              🕒 {hourLabel(turf.openHour)} - {hourLabel(turf.closeHour)}
+            <span className="flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1">
+              <Clock className="h-4 w-4" aria-hidden="true" /> {hourLabel(turf.openHour)} - {hourLabel(turf.closeHour)}
             </span>
-            <span className="rounded-full bg-gray-100 px-3 py-1">👤 Owner: {turf.owner?.name}</span>
+            <span className="flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1">
+              <UserRound className="h-4 w-4" aria-hidden="true" /> Owner: {turf.owner?.name}
+            </span>
           </div>
           {turf.description && <p className="mt-5 leading-relaxed text-gray-700">{turf.description}</p>}
           {turf.facilities?.length > 0 && (
@@ -113,8 +117,8 @@ export default function TurfDetailsPage() {
               <h2 className="mt-6 font-semibold">Facilities</h2>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {turf.facilities.map((f) => (
-                  <li key={f} className="rounded-lg border border-gray-200 bg-white px-3 py-1 text-sm">
-                    ✓ {f}
+                  <li key={f} className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1 text-sm">
+                    <Check className="h-4 w-4 text-brand-600" aria-hidden="true" /> {f}
                   </li>
                 ))}
               </ul>
@@ -194,7 +198,7 @@ export default function TurfDetailsPage() {
             </div>
 
             <button className="btn-primary mt-4 w-full py-3" disabled={selected === null || booking} onClick={bookAndPay}>
-              {booking ? <Spinner className="h-4 w-4" /> : "💳"} {user ? "Book & pay" : "Log in to book"}
+              {booking ? <Spinner className="h-4 w-4" /> : <CreditCard className="h-4 w-4" aria-hidden="true" />} {user ? "Book & pay" : "Log in to book"}
             </button>
             <p className="mt-2 text-center text-xs text-gray-500">
               The hour is held for you for 30 minutes while you pay.

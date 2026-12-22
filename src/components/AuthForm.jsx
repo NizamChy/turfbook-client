@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthProvider";
 import { Spinner } from "@/components/ui";
+import { LandPlot, ShieldCheck, Trophy } from "lucide-react";
 
 // Client-side validation gives instant feedback. The server checks the same
 // rules again, because a request can skip this form entirely.
@@ -23,9 +24,9 @@ function validate(values, mode) {
 
 // Shared demo accounts, one per role, so reviewers can try every dashboard.
 const DEMO_USERS = [
-  { role: "admin", label: "🛡️ Admin", email: "admin@turfbook.com", password: "Admin@123" },
-  { role: "owner", label: "🏟️ Owner", email: "owner@turfbook.com", password: "Owner@123" },
-  { role: "player", label: "⚽ Player", email: "player@turfbook.com", password: "Player@123" },
+  { role: "admin", label: "Admin", icon: ShieldCheck, email: "admin@turfbook.com", password: "Admin@123" },
+  { role: "owner", label: "Owner", icon: LandPlot, email: "owner@turfbook.com", password: "Owner@123" },
+  { role: "player", label: "Player", icon: Trophy, email: "player@turfbook.com", password: "Player@123" },
 ];
 
 // Only allow redirects inside this site, never to another domain.
@@ -109,20 +110,20 @@ export default function AuthForm({ mode }) {
         {isRegister && (
           <div className="mt-6 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Account type">
             {[
-              ["player", "⚽ I want to play"],
-              ["owner", "🏟️ I own a turf"],
-            ].map(([role, label]) => (
+              ["player", "I want to play", Trophy],
+              ["owner", "I own a turf", LandPlot],
+            ].map(([role, label, Icon]) => (
               <button
                 type="button"
                 key={role}
                 role="radio"
                 aria-checked={values.role === role}
                 onClick={() => setValues({ ...values, role })}
-                className={`rounded-lg border p-3 text-sm font-semibold ${
+                className={`flex items-center justify-center gap-2 rounded-lg border p-3 text-sm font-semibold ${
                   values.role === role ? "border-brand-600 bg-brand-50 text-brand-700" : "border-gray-200"
                 }`}
               >
-                {label}
+                <Icon className="h-4 w-4" aria-hidden="true" /> {label}
               </button>
             ))}
           </div>
@@ -138,9 +139,9 @@ export default function AuthForm({ mode }) {
                   key={demo.role}
                   onClick={() => onDemo(demo)}
                   disabled={busy}
-                  className="rounded-md border border-brand-100 bg-white px-2 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100 disabled:opacity-60"
+                  className="flex items-center justify-center gap-1 rounded-md border border-brand-100 bg-white px-2 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100 disabled:opacity-60"
                 >
-                  {demo.label}
+                  <demo.icon className="h-3.5 w-3.5" aria-hidden="true" /> {demo.label}
                 </button>
               ))}
             </div>
