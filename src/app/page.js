@@ -1,69 +1,122 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import { SPORTS, SPORT_EMOJI } from "@/lib/utils";
+import TurfCard from "@/components/TurfCard";
+import { ErrorState, SkeletonGrid } from "@/components/ui";
+
+const STEPS = [
+  ["🔎", "Find a turf", "Search by area, sport or price."],
+  ["🕒", "Pick an hour", "See which hours are free right now."],
+  ["💳", "Pay online", "Secure card payment with Stripe."],
+  ["⚽", "Play", "The owner confirms and you are on the field."],
+];
+
+export default function HomePage() {
+  const router = useRouter();
+  const [search, setSearch] = useState("");
+  const { data, error, refetch } = useQuery({
+    queryKey: ["turfs", { limit: 6, sort: "newest" }],
+    queryFn: () => api("/turfs", { query: { limit: 6, sort: "newest" } }),
+  });
+  const turfs = data?.items;
+
+  const onSearch = (e) => {
+    e.preventDefault();
+    router.push(`/turfs?search=${encodeURIComponent(search)}`);
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
+    <>
+      <section className="bg-gradient-to-br from-brand-700 via-brand-600 to-emerald-500 text-white">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
+          <p className="mb-3 inline-block rounded-full bg-white/15 px-3 py-1 text-sm">Football · Cricket · Futsal · Badminton</p>
+          <h1 className="max-w-2xl text-4xl font-extrabold leading-tight sm:text-5xl">
+            Book your next game in under a minute.
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-4 max-w-xl text-white/85">
+            See free hours at turfs near you, pay online, and get confirmed by the owner. No phone calls, no double bookings.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+          <form onSubmit={onSearch} className="mt-8 flex max-w-xl gap-2 rounded-xl bg-white p-2 shadow-lg">
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by turf name, area or city..."
+              className="min-w-0 flex-1 px-3 text-gray-900 outline-none"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <button className="btn-primary">Search</button>
+          </form>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-12">
+        <h2 className="text-xl font-bold">Browse by sport</h2>
+        <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {SPORTS.map((s) => (
+            <Link
+              key={s}
+              href={`/turfs?sport=${s}`}
+              className="card flex flex-col items-center gap-2 py-6 transition hover:border-brand-500 hover:shadow"
+            >
+              <span className="text-4xl">{SPORT_EMOJI[s]}</span>
+              <span className="font-semibold capitalize">{s}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pb-12">
+        <div className="mb-5 flex items-end justify-between">
+          <h2 className="text-xl font-bold">Newest turfs</h2>
+          <Link href="/turfs" className="text-sm font-semibold text-brand-700 hover:underline">
+            See all →
+          </Link>
+        </div>
+        {error ? (
+          <ErrorState message={error.message} onRetry={refetch} />
+        ) : !turfs ? (
+          <SkeletonGrid count={6} />
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {turfs.map((t) => (
+              <TurfCard key={t._id} turf={t} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="border-y border-gray-200 bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-12">
+          <h2 className="text-center text-xl font-bold">How it works</h2>
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map(([icon, title, text], i) => (
+              <div key={title} className="text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-2xl">{icon}</div>
+                <p className="mt-3 font-semibold">
+                  {i + 1}. {title}
+                </p>
+                <p className="mt-1 text-sm text-gray-500">{text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-12">
+        <div className="card flex flex-col items-center justify-between gap-4 bg-ink p-8 text-white sm:flex-row">
+          <div>
+            <h2 className="text-xl font-bold">Own a turf?</h2>
+            <p className="mt-1 text-white/75">List it for free, accept bookings and track your income from one dashboard.</p>
+          </div>
+          <Link href="/register?role=owner" className="btn bg-white text-ink hover:bg-gray-100">
+            List your turf
+          </Link>
+        </div>
+      </section>
+    </>
   );
 }
