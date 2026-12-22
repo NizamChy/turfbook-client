@@ -21,6 +21,13 @@ function validate(values, mode) {
   return errors;
 }
 
+// Shared demo accounts, one per role, so reviewers can try every dashboard.
+const DEMO_USERS = [
+  { role: "admin", label: "🛡️ Admin", email: "admin@turfbook.com", password: "Admin@123" },
+  { role: "owner", label: "🏟️ Owner", email: "owner@turfbook.com", password: "Owner@123" },
+  { role: "player", label: "⚽ Player", email: "player@turfbook.com", password: "Player@123" },
+];
+
 // Only allow redirects inside this site, never to another domain.
 function safeRedirect(path) {
   return path && path.startsWith("/") && !path.startsWith("//") ? path : null;
@@ -59,6 +66,19 @@ export default function AuthForm({ mode }) {
     try {
       const user = mode === "login" ? await login(values) : await register(values);
       done(user);
+    } catch (err) {
+      toast.error(err.message);
+      setBusy(false);
+    }
+  };
+
+  // Fill the form with a demo account and log straight in.
+  const onDemo = async (demo) => {
+    setValues({ ...values, email: demo.email, password: demo.password });
+    setErrors({});
+    setBusy(true);
+    try {
+      done(await login({ email: demo.email, password: demo.password }));
     } catch (err) {
       toast.error(err.message);
       setBusy(false);
@@ -105,6 +125,32 @@ export default function AuthForm({ mode }) {
                 {label}
               </button>
             ))}
+          </div>
+        )}
+
+        {!isRegister && (
+          <div className="mt-6 rounded-lg border border-dashed border-brand-500 bg-brand-50 p-3">
+            <p className="text-xs font-semibold text-brand-700">Demo logins: one click to try each role</p>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {DEMO_USERS.map((demo) => (
+                <button
+                  type="button"
+                  key={demo.role}
+                  onClick={() => onDemo(demo)}
+                  disabled={busy}
+                  className="rounded-md border border-brand-100 bg-white px-2 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100 disabled:opacity-60"
+                >
+                  {demo.label}
+                </button>
+              ))}
+            </div>
+            <ul className="mt-2 space-y-0.5 font-mono text-[11px] text-gray-600">
+              {DEMO_USERS.map((demo) => (
+                <li key={demo.role}>
+                  {demo.email} / {demo.password}
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 
