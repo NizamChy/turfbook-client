@@ -10,6 +10,7 @@ import { useAuth } from "@/context/AuthProvider";
 import { SPORT_EMOJI, hourLabel, prettyDate, slotLabel, taka, todayBD } from "@/lib/utils";
 import { TurfImage } from "@/components/TurfCard";
 import { ErrorState, PageLoader, Spinner } from "@/components/ui";
+import TestCardHint from "@/components/TestCardHint";
 
 const DAYS = Array.from({ length: 7 }, (_, i) => todayBD(i));
 
@@ -198,6 +199,7 @@ export default function TurfDetailsPage() {
             <p className="mt-2 text-center text-xs text-gray-500">
               The hour is held for you for 30 minutes while you pay.
             </p>
+            <TestCardHint />
           </div>
         </aside>
       </div>
